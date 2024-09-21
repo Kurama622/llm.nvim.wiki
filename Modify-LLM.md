@@ -8,11 +8,11 @@
 
 ### kimi
 
-- URL: https://api.moonshot.cn/v1/chat/completions
+- URL: [https://api.moonshot.cn/v1/chat/completions](https://api.moonshot.cn/v1/chat/completions)
 
-- Model: moonshot-v1-128k、moonshot-v1-32k、moonshot-v1-8k
+- Model: `moonshot-v1-128k`、`moonshot-v1-32k`、`moonshot-v1-8k`
 
-- Streaming processing function: kimi_handler
+- Streaming processing function: `kimi_handler`
 
 ```lua
 local kimi_handler = function(chunk, line, output, bufnr, winid, F)
