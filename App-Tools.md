@@ -34,7 +34,7 @@
 }
 ```
 
-## Some code snippets placed at the beginning
+### Some code snippets placed at the beginning
 
 ```lua
 local Popup = require("nui.popup")
@@ -79,7 +79,7 @@ local function SetBoxOpts(box_list, opts)
 end
 ```
 
-## Create a tool to help optimize your code.
+### Create a tool to help optimize your code.
 
 ```lua
 local optimize_code_handler = function(name, F, state, streaming)
