@@ -198,6 +198,7 @@ local translate_handler = function(name, _, state, streaming)
   )
 
   layout:mount()
+  vim.api.nvim_command("startinsert")
 
   SetBoxOpts({ preview_box }, {
     filetype = { "markdown", "markdown" },
