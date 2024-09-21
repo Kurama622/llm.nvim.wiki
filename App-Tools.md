@@ -34,7 +34,7 @@
 }
 ```
 
-### Some code snippets placed at the beginning
+### Some code snippets placed at the beginning.
 
 ```lua
 local Popup = require("nui.popup")
@@ -158,11 +158,11 @@ local optimize_code_handler = function(name, F, state, streaming)
 end
 ```
 
-### Create a translator tool
+### Create a translator tool.
 
 ```lua
 local translate_handler = function(name, _, state, streaming)
-  local prompt = [[请帮我把这段汉语翻译成英语, 直接给出翻译结果: ]]
+  local prompt = [[请帮我把这段话翻译成英语, 直接给出翻译结果: ]]
 
   local input_box = Popup({
     enter = true,

@@ -1,4 +1,4 @@
-## How to use custom LLM models
+## How to use custom LLM models?
 
 1. Add the requested URL.
 2. Specify the model you will be using.
@@ -63,10 +63,10 @@ return {
       require("llm").setup({
         -- kimi
         url = "https://api.moonshot.cn/v1/chat/completions",
-        model = "moonshot-v1-128k", -- "moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k"
+        model = "moonshot-v1-8k", -- "moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k"
         streaming_handler = kimi_handler,
 
-        max_tokens = 4095,
+        max_tokens = 8000,
         temperature = 0.7,
 
         prompt = [[]],
