@@ -66,8 +66,9 @@ return {
         model = "moonshot-v1-8k", -- "moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k"
         streaming_handler = kimi_handler,
 
-        max_tokens = 8000,
-        temperature = 0.7,
+        max_tokens = 4096,
+        -- temperature = 0.3,
+        -- top_p = 0.7,
 
         prompt = [[]],
 
