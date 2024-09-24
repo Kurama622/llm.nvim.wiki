@@ -15,3 +15,4 @@
 - [How to use custom LLM models?](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#how-to-use-custom-llm-models)
   - [Example](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#example)
     - [Kimi](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#kimi)
+    - [Github Models](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#github-models)
