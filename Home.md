@@ -9,6 +9,7 @@
 - [How to add an application tool to llm.nvim?](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#how-to-add-an-application-tool-to-llmnvim)
   - [Some code snippets placed at the beginning.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#some-code-snippets-placed-at-the-beginning)
   - [Create a tool to help optimize your code.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#create-a-tool-to-help-optimize-your-code)
+  - [Create a tool to help optimize your code and show the result in source file.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#create-a-tool-to-help-optimize-your-code-and-show-the-result-in-source-file)
   - [Create a translator tool.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#create-a-translator-tool)
 
 

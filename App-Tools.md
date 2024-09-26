@@ -41,6 +41,18 @@ local Popup = require("nui.popup")
 local Layout = require("nui.layout")
 local NuiText = require("nui.text")
 
+local function InsertTextLine(bufnr, linenr, text)
+  vim.api.nvim_buf_set_lines(bufnr, linenr, linenr, false, { text })
+end
+
+local function ReplaceTextLine(bufnr, linenr, text)
+  vim.api.nvim_buf_set_lines(bufnr, linenr, linenr + 1, false, { text })
+end
+
+local function RemoveTextLines(bufnr, start_linenr, end_linenr)
+  vim.api.nvim_buf_set_lines(bufnr, start_linenr, end_linenr, false, {})
+end
+
 -- create a popup
 local function CreatePopup(text, focusable, opts)
   local options = {
@@ -252,5 +264,210 @@ local translate_handler = function(name, _, state, streaming)
       layout:unmount()
     end)
   end
+end
+```
+
+### Create a tool to help optimize your code and show the result in source file.
+
+```lua
+local ShowDiff = function(
+  bufnr,
+  start_str,
+  end_str,
+  mark_id,
+  extmark,
+  extmark_opts,
+  space_text,
+  start_line,
+  end_line,
+  codeln,
+  offset,
+  ostr
+)
+  local pattern = string.format("%s(.-)%s", start_str, end_str)
+  local res = ostr:match(pattern)
+  if res == nil then
+    print("The code block format is incorrect, please manually copy the generated code.")
+    return codeln
+  end
+
+  vim.api.nvim_set_hl(0, "LLMSuggestCode", { fg = "#6aa84f", bg = "NONE" })
+  vim.api.nvim_set_hl(0, "LLMSeparator", { fg = "#6aa84f", bg = "#333333" })
+
+  for _, v in ipairs({ "raw", "separator", "llm" }) do
+    extmark[v] = vim.api.nvim_create_namespace(v)
+    local text = v == "raw" and "<<<<<<< " .. v .. space_text
+      or v == "separator" and "======= " .. space_text
+      or ">>>>>>> " .. v .. space_text
+    extmark_opts[v] = {
+      virt_text = { { text, "LLMSeparator" } },
+      virt_text_pos = "overlay",
+    }
+  end
+
+  extmark["code"] = vim.api.nvim_create_namespace("code")
+  extmark_opts["code"] = {}
+  mark_id["code"] = {}
+
+  if offset ~= 0 then
+    -- create line to display raw separator virtual text
+    InsertTextLine(bufnr, 0, "")
+  end
+
+  mark_id["raw"] = vim.api.nvim_buf_set_extmark(bufnr, extmark.raw, start_line - 2 + offset, 0, extmark_opts.raw)
+
+  -- create line to display the separator virtual text
+  InsertTextLine(bufnr, end_line + offset, "")
+  mark_id["separator"] =
+    vim.api.nvim_buf_set_extmark(bufnr, extmark.separator, end_line + offset, 0, extmark_opts.separator)
+
+  for l in res:gmatch("[^\r\n]+") do
+    -- create line to display the code suggested by the LLM
+    InsertTextLine(bufnr, end_line + codeln + 1 + offset, "")
+    extmark_opts.code[codeln] = { virt_text = { { l, "LLMSuggestCode" } }, virt_text_pos = "overlay" }
+    mark_id.code[codeln] =
+      vim.api.nvim_buf_set_extmark(bufnr, extmark.code, end_line + codeln + 1 + offset, 0, extmark_opts.code[codeln])
+    codeln = codeln + 1
+  end
+
+  -- create line to display LLM separator virtual text
+  InsertTextLine(bufnr, end_line + codeln + 1 + offset, "")
+  mark_id["llm"] = vim.api.nvim_buf_set_extmark(bufnr, extmark.llm, end_line + codeln + 1 + offset, 0, extmark_opts.llm)
+  return codeln
+end
+
+local optim_code_with_diff_handler = function(name, F, state, streaming)
+  local prompt = [[优化代码, 修改语法错误, 让代码更简洁, 增强可复用性，
+
+            给出优化思路和优化后的完整代码。 输出的代码块用# BEGINCODE 和 # ENDCODE 标记
+
+            优化后的代码缩进要和原来的代码缩进保持一致。
+
+            请按照格式，帮我优化这段代码：
+            ]]
+  local start_line, end_line = F.GetVisualSelectionRange()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local source_content = F.GetVisualSelection()
+
+  local preview_box = CreatePopup("", true, { border = { style = "solid" }, enter = true })
+
+  local layout = CreateLayout(
+    "30%",
+    "95%",
+    Layout.Box({
+      Layout.Box(preview_box, { size = "100%" }),
+    }, { dir = "row" }),
+    {
+      position = {
+        row = "50%",
+        col = "100%",
+      },
+    }
+  )
+
+  layout:mount()
+
+  local mark_id = {}
+  local extmark = {}
+  local extmark_opts = {}
+  local space_text = string.rep(" ", vim.o.columns - 7)
+  local start_str = "# BEGINCODE"
+  local end_str = "# ENDCODE"
+  local codeln = 0
+  local offset = start_line == 1 and 1 or 0
+
+  SetBoxOpts({ preview_box }, {
+    filetype = { "markdown" },
+    buftype = "nofile",
+    spell = false,
+    number = false,
+    wrap = true,
+    linebreak = false,
+  })
+
+  state.app["session"][name] = {}
+  table.insert(state.app.session[name], { role = "user", content = prompt .. "\n" .. source_content })
+
+  state.popwin = preview_box
+  local worker = streaming(
+    preview_box.bufnr,
+    preview_box.winid,
+    state.app.session[name],
+    nil,
+    nil,
+    nil,
+    nil,
+    function(ostr)
+      codeln = ShowDiff(
+        bufnr,
+        start_str,
+        end_str,
+        mark_id,
+        extmark,
+        extmark_opts,
+        space_text,
+        start_line,
+        end_line,
+        codeln,
+        offset,
+        ostr
+      )
+    end
+  )
+
+  preview_box:map("n", "<C-c>", function()
+    if worker.job then
+      worker.job:shutdown()
+      worker.job = nil
+    end
+  end)
+
+  preview_box:map("n", { "<esc>", "N", "n" }, function()
+    if worker.job then
+      worker.job:shutdown()
+      print("Suspend output...")
+      vim.wait(200, function() end)
+      worker.job = nil
+    end
+    if codeln ~= 0 then
+      vim.api.nvim_buf_del_extmark(bufnr, extmark.raw, mark_id.raw)
+      vim.api.nvim_buf_del_extmark(bufnr, extmark.separator, mark_id.separator)
+      vim.api.nvim_buf_del_extmark(bufnr, extmark.llm, mark_id.llm)
+      for i = 0, codeln - 1 do
+        vim.api.nvim_buf_del_extmark(bufnr, extmark.code, mark_id.code[i])
+      end
+
+      -- remove the line created to display the code suggested by LLM.
+      RemoveTextLines(bufnr, end_line + offset, end_line + codeln + 2 + offset)
+      if offset ~= 0 then
+        -- remove the line created to display the raw separator.
+        RemoveTextLines(bufnr, 0, 1)
+      end
+    end
+    layout:unmount()
+  end)
+
+  preview_box:map("n", { "Y", "y" }, function()
+    if codeln ~= 0 then
+      vim.api.nvim_buf_del_extmark(bufnr, extmark.raw, mark_id.raw)
+      vim.api.nvim_buf_del_extmark(bufnr, extmark.separator, mark_id.separator)
+      vim.api.nvim_buf_del_extmark(bufnr, extmark.llm, mark_id.llm)
+
+      -- remove the line created to display the LLM separator.
+      RemoveTextLines(bufnr, end_line + codeln + 1 + offset, end_line + codeln + 2 + offset)
+      -- remove raw code
+      RemoveTextLines(bufnr, start_line - 1, end_line + 1 + offset)
+
+      for i = 0, codeln - 1 do
+        vim.api.nvim_buf_del_extmark(bufnr, extmark.code, mark_id.code[i])
+      end
+
+      for i = 0, codeln - 1 do
+        -- Write the code suggested by the LLM.
+        ReplaceTextLine(bufnr, start_line - 1 + i, extmark_opts.code[i].virt_text[1][1])
+      end
+    end
+    layout:unmount()
+  end)
 end
 ```
