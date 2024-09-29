@@ -173,20 +173,8 @@ end
 ### Create a tool to help optimize your code and show the result in source file.
 
 ~~~lua
-local CompareAction = function(
-  bufnr,
-  start_str,
-  end_str,
-  mark_id,
-  extmark,
-  extmark_opts,
-  space_text,
-  start_line,
-  end_line,
-  codeln,
-  offset,
-  ostr
-)
+local CompareAction = function(bufnr, start_str, end_str, mark_id, extmark,
+  extmark_opts, space_text, start_line, end_line, codeln, offset, ostr)
   local pattern = string.format("%s(.-)%s", start_str, end_str)
   local res = ostr:match(pattern)
   if res == nil then
@@ -270,25 +258,12 @@ Please optimize this code according to the format, and respond in Chinese.]]
   local bufnr = vim.api.nvim_get_current_buf()
   local source_content = F.GetVisualSelection()
 
-  local preview_box = Popup({
-    enter = true,
-    border = "solid",
-    win_options = { winblend = 0, winhighlight = "Normal:Normal" },
-  })
+  local preview_box = Popup({ enter = true, border = "solid",
+    win_options = { winblend = 0, winhighlight = "Normal:Normal" } })
 
-  local layout = CreateLayout(
-    "30%",
-    "98%",
-    Layout.Box({
-      Layout.Box(preview_box, { size = "100%" }),
-    }, { dir = "row" }),
-    {
-      position = {
-        row = "50%",
-        col = "100%",
-      },
-    }
-  )
+  local layout = CreateLayout( "30%", "98%",
+    Layout.Box({ Layout.Box(preview_box, { size = "100%" }) }, { dir = "row" }),
+    { position = { row = "50%", col = "100%" } })
 
   layout:mount()
 
@@ -323,20 +298,8 @@ Please optimize this code according to the format, and respond in Chinese.]]
     nil, -- stdout handler
     nil, -- stderr handler
     function(ostr) -- exit handler
-      codeln = CompareAction(
-        bufnr,
-        start_str,
-        end_str,
-        mark_id,
-        extmark,
-        extmark_opts,
-        space_text,
-        start_line,
-        end_line,
-        codeln,
-        offset,
-        ostr
-      )
+      codeln = CompareAction(bufnr, start_str, end_str, mark_id, extmark,
+        extmark_opts, space_text, start_line, end_line, codeln, offset, ostr)
     end
   )
 
