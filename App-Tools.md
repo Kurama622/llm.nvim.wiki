@@ -44,6 +44,75 @@
 }
 ```
 
+
+<table>
+    <tr>
+        <th>template</th>
+        <th>opts</th>
+        <th>example</th>
+    </tr>
+    <tr>
+        <td> action_handler </td>
+        <td> func<br> code_hl<br> separator_hl<br> border<br> win_options<br> buftype<br> spell<br> number<br> wrap<br> linebreak</td>
+        <td>
+            <pre><code>
+  options = {
+    func = CompareAction,
+    code_hl = { fg = "#6aa84f", bg = "NONE" },
+    separator_hl = { fg = "#6aa84f", bg = "#333333" },
+    border = "solid",
+    win_options = { winblend = 0, winhighlight = "Normal:Normal" },
+    buftype = "nofile",
+    spell = false,
+    number = true,
+    wrap = true,
+    linebreak = false,
+  }
+            </code></pre>
+        </td>
+    </tr>
+    <tr>
+        <td> side_by_side_handler </td>
+        <td> left<br> right<br> buftype<br> spell<br> number<br> wrap<br> linebreak</td>
+        <td>
+            <pre><code>
+  options = {
+    left = {
+      title = " Source ",
+    },
+    right = {
+      title = " Preview ",
+    },
+    buftype = "nofile",
+    spell = false,
+    number = true,
+    wrap = true,
+    linebreak = false,
+  }
+            </code></pre>
+        </td>
+    </tr>
+    <tr>
+        <td> qa_handler </td>
+        <td> query<br> buftype<br> spell<br> number<br> wrap<br> linebreak</td>
+        <td>
+            <pre><code>
+  options = {
+    query = {
+      title = " 󰊿 Trans ",
+      hl = { link = "CurSearch" },
+    },
+    buftype = "nofile",
+    spell = false,
+    number = false,
+    wrap = true,
+    linebreak = false,
+  }
+            </code></pre>
+        </td>
+    </tr>
+</table>
+
 You can also customize your tools from scratch:
 
 1. Define your handler function
