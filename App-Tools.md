@@ -86,6 +86,7 @@ You can also customize your tools from scratch:
 
 ### Some code snippets placed at the beginning.
 
+> [!WARNING]
 > Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/func.lua and no longer need to be defined.
 
 ```lua
@@ -145,6 +146,7 @@ end
 
 ### Create a tool to help optimize your code.
 
+> [!WARNING]
 > Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/tools.lua and no longer need to be defined.
 
 
@@ -227,6 +229,7 @@ end
 
 ### Create a tool to help optimize your code and show the result in source file.
 
+> [!WARNING]
 > Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/tools.lua and no longer need to be defined.
 
 ~~~lua
@@ -419,6 +422,7 @@ end
 
 ### Create a translator tool.
 
+> [!WARNING]
 > Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/tools.lua and no longer need to be defined.
 
 ```lua
