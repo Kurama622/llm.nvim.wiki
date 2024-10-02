@@ -1,5 +1,51 @@
 ## How to add an application tool to llm.nvim?
 
+> [!IMPORTANT]
+> Currently, llm.nvim defines some tool templates by default, which you can easily call and modify prompts and some of its options.
+
+```lua
+{
+  "Kurama622/llm.nvim",
+  dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim" },
+  cmd = { "LLMSesionToggle", "LLMSelectedTextHandler", "LLMAppHandler" },
+  config = function()
+    local tools = require("llm.common.tools")
+    require("llm").setup({
+      app_handler = {
+        OptimizeCode = {
+          handler = tools.side_by_side_handler,
+        },
+
+        -- modify the prompt and options
+        TestCode = {
+          handler = tools.side_by_side_handler,
+          prompt = "Write a test for the following code, only return the test code:",
+          opts = {
+            right = {
+              title = " Result ",
+            },
+          },
+        },
+        OptimCompare = {
+          handler = tools.action_handler,
+        },
+        Translate = {
+          handler = tools.qa_handler,
+        },
+      },
+    }
+  end,
+  keys = {
+    { "<leader>tc", mode = "n", "<cmd>LLMAppHandler TestCode<cr>" },
+    { "<leader>t", mode = "x", "<cmd>LLMSelectedTextHandler 英译汉<cr>" },
+    { "<leader>at", mode = "n", "<cmd>LLMAppHandler Translate<cr>" },
+    { "<leader>ao", mode = "x", "<cmd>LLMAppHandler OptimCompare<cr>" },
+  },
+}
+```
+
+You can also customize your tools from scratch:
+
 1. Define your handler function
 
 2. Insert the handler function into `app_handler`
@@ -34,7 +80,13 @@
 }
 ```
 
+> [!NOTE]
+> All functions in https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/func.lua can be called in the form of F.xxx
+
+
 ### Some code snippets placed at the beginning.
+
+> Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/func.lua and no longer need to be defined.
 
 ```lua
 local Popup = require("nui.popup")
@@ -92,6 +144,9 @@ end
 ```
 
 ### Create a tool to help optimize your code.
+
+> Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/tools.lua and no longer need to be defined.
+
 
 ```lua
 local optimize_code_handler = function(name, F, state, streaming)
@@ -171,6 +226,8 @@ end
 ```
 
 ### Create a tool to help optimize your code and show the result in source file.
+
+> Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/tools.lua and no longer need to be defined.
 
 ~~~lua
 local CompareAction = function(bufnr, start_str, end_str, mark_id, extmark,
@@ -361,6 +418,8 @@ end
 ~~~
 
 ### Create a translator tool.
+
+> Currently these functions have been integrated into https://github.com/Kurama622/llm.nvim/blob/main/lua/llm/common/tools.lua and no longer need to be defined.
 
 ```lua
 local translate_handler = function(name, _, state, streaming)
