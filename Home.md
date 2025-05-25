@@ -4,16 +4,139 @@
 
 ---
 
-## Tabel of Contents
+## Table of Contents
+<!-- mtoc-start -->
 
-- [How to add an application tool to llm.nvim?](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#how-to-add-an-application-tool-to-llmnvim)
-  - [Some code snippets placed at the beginning.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#some-code-snippets-placed-at-the-beginning)
-  - [Create a tool to help optimize your code.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#create-a-tool-to-help-optimize-your-code)
-  - [Create a tool to help optimize your code and show the result in source file.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#create-a-tool-to-help-optimize-your-code-and-show-the-result-in-source-file)
-  - [Create a translator tool.](https://github.com/Kurama622/llm.nvim/wiki/App-Tools#create-a-translator-tool)
+* [Switching between multiple LLMs and frequently changing the value of LLM_KEY is troublesome, and I don't want to expose my key in Neovim's configuration file.](#switching-between-multiple-llms-and-frequently-changing-the-value-of-llm_key-is-troublesome-and-i-dont-want-to-expose-my-key-in-neovims-configuration-file)
+  * [Priority of different parse/streaming functions](#priority-of-different-parsestreaming-functions)
+  * [How can the AI-generated git commit message feature be integrated with lazygit](#how-can-the-ai-generated-git-commit-message-feature-be-integrated-with-lazygit)
+  * [How to switch models](#how-to-switch-models)
+  * [How to display the thinking (reasoning) contents](#how-to-display-the-thinking-reasoning-contents)
+
+<!-- mtoc-end -->
+
+### Switching between multiple LLMs and frequently changing the value of LLM_KEY is troublesome, and I don't want to expose my key in Neovim's configuration file.
+
+- Create a `.env` file specifically to store your various keys. Note: Do not upload this file to GitHub.
+
+```bash
+export GITHUB_TOKEN=xxxxxxx
+export DEEPSEEK_TOKEN=xxxxxxx
+export SILICONFLOW_TOKEN=xxxxxxx
+```
+
+- Load the `.env` file in `zshrc` or `bashrc`
+  ```bash
+  source ~/.config/zsh/.env
+
+  # Default to using the LLM provided by Github Models.
+  export LLM_KEY=$GITHUB_TOKEN
+  ```
+
+- Finally, switching keys is completed through `fetch_key`.
+  ```lua
+    fetch_key = function()
+      return vim.env.DEEPSEEK_TOKEN
+    end,
+  ```
 
 
-- [How to use custom LLM models?](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#how-to-use-custom-llm-models)
-  - [Example](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#example)
-    - [Kimi](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#kimi)
-    - [Github Models](https://github.com/Kurama622/llm.nvim/wiki/Modify-LLM#github-models)
+[⬆ back to top](#table-of-contents)
+
+### Priority of different parse/streaming functions
+
+  AI tool configuration's `streaming_handler` or `parse_handler` > AI tool configuration's `api_type` > Main configuration's `streaming_handler` or `parse_handler` > Main configuration's `api_type`
+
+[⬆ back to top](#contents)
+
+### How can the AI-generated git commit message feature be integrated with lazygit
+  ```lua
+  {
+    "kdheepak/lazygit.nvim",
+    lazy = true,
+    cmd = {
+      "LazyGit",
+      "LazyGitConfig",
+      "LazyGitCurrentFile",
+      "LazyGitFilter",
+      "LazyGitFilterCurrentFile",
+    },
+    -- optional for floating window border decoration
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+    },
+    config = function()
+      vim.keymap.set("t", "<C-c>", function()
+        vim.api.nvim_win_close(vim.api.nvim_get_current_win(), true)
+        vim.api.nvim_command("LLMAppHandler CommitMsg")
+      end, { desc = "AI Commit Msg" })
+    end,
+  }
+  ```
+[⬆ back to top](#table-of-contents)
+
+### How to switch models
+
+Need to configure models:
+
+```lua
+{
+  "Kurama622/llm.nvim",
+  dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim"},
+  cmd = { "LLMSessionToggle", "LLMSelectedTextHandler", "LLMAppHandler" },
+  config = function()
+    require("llm").setup({
+        -- set models list
+        models = {
+          {
+            name = "GithubModels",
+            url = "https://models.inference.ai.azure.com/chat/completions",
+            model = "gpt-4o-mini",
+            api_type = "openai"
+            fetch_key = function()
+              return "<your api key>"
+            end,
+            -- max_tokens = 4096,
+            -- temperature = 0.3,
+            -- top_p = 0.7,
+          },
+          {
+            name = "Model2",
+            -- ...
+          }
+        },
+    })
+  end,
+  keys = {
+    { "<leader>ac", mode = "n", "<cmd>LLMSessionToggle<cr>" },
+    -- float style
+    ["Input:ModelsNext"]  = { mode = {"n", "i"}, key = "<C-S-J>" },
+    ["Input:ModelsPrev"]  = { mode = {"n", "i"}, key = "<C-S-K>" },
+
+    -- Applicable to AI tools with split style and UI interfaces
+    ["Session:Models"]     = { mode = "n", key = {"<C-m>"} },
+  },
+}
+```
+[⬆ back to top](#table-of-contents)
+
+### How to display the thinking (reasoning) contents
+
+Configure `enable_thinking` (`thinking_budget` can be optionally configured)
+
+```lua
+{
+  url = "https://api.siliconflow.cn/v1/chat/completions",
+  api_type = "openai",
+  max_tokens = 4096,
+  model = "Qwen/Qwen3-8B", -- think
+  fetch_key = function()
+    return vim.env.SILICONFLOW_TOKEN
+  end,
+  temperature = 0.3,
+  top_p = 0.7,
+  enable_thinking = true,
+  thinking_budget = 512,
+}
+```
+[⬆ back to top](#table-of-contents)
