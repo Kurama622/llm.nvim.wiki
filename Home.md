@@ -7,6 +7,7 @@
 <!-- mtoc-start -->
 
 * [Q & A](#q--a)
+  * [The format of curl usage in Windows is different from Linux, and the default request format of llm.nvim may cause issues under Windows.](#the-format-of-curl-usage-in-windows-is-different-from-linux-and-the-default-request-format-of-llmnvim-may-cause-issues-under-windows)
   * [Switching between multiple LLMs and frequently changing the value of LLM_KEY is troublesome, and I don't want to expose my key in Neovim's configuration file.](#switching-between-multiple-llms-and-frequently-changing-the-value-of-llm_key-is-troublesome-and-i-dont-want-to-expose-my-key-in-neovims-configuration-file)
   * [Priority of different parse/streaming functions](#priority-of-different-parsestreaming-functions)
   * [How can the AI-generated git commit message feature be integrated with lazygit](#how-can-the-ai-generated-git-commit-message-feature-be-integrated-with-lazygit)
@@ -16,6 +17,44 @@
 <!-- mtoc-end -->
 
 ## Q & A
+
+### The format of curl usage in Windows is different from Linux, and the default request format of llm.nvim may cause issues under Windows.
+
+Use a custom request format
+
+- Basic Chat and some AI tools (using streaming output) with customized request format
+
+  Define the `args` parameter at the same level as the `prompt`.
+  ```lua
+  --[[ custom request args ]]
+  args = [[return {url, "-N", "-X", "POST", "-H", "Content-Type: application/json", "-H", authorization, "-d", vim.fn.json_encode(body)}]],
+  ```
+
+- AI tools (using non-streaming output) custom request format
+
+  Define args in `opts`
+  ```lua
+    WordTranslate = {
+      handler = tools.flexi_handler,
+      prompt = "Translate the following text to Chinese, please only return the translation",
+      opts = {
+        fetch_key = function()
+          return vim.env.GLM_KEY
+        end,
+        url = "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        model = "glm-4-flash",
+        api_type = "zhipu",
+        args = [[return {url, "-N", "-X", "POST", "-H", "Content-Type: application/json", "-H", authorization, "-d", vim.fn.json_encode(body)}]],
+        exit_on_move = true,
+        enter_flexible_window = false,
+      },
+    },
+  ```
+
+> [!NOTE]
+> You need to modify the args according to your actual situation.
+
+[⬆ back to top](#contents)
 
 ### Switching between multiple LLMs and frequently changing the value of LLM_KEY is troublesome, and I don't want to expose my key in Neovim's configuration file.
 
