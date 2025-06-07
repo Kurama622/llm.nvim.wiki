@@ -54,7 +54,7 @@ Use a custom request format
 > [!NOTE]
 > You need to modify the args according to your actual situation.
 
-[⬆ back to top](#contents)
+[⬆ back to top](#table-of-contents)
 
 ### Switching between multiple LLMs and frequently changing the value of LLM_KEY is troublesome, and I don't want to expose my key in Neovim's configuration file.
 
