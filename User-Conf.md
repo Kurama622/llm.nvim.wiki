@@ -1,1 +1,1 @@
-user config
+<!-- Your config -->
