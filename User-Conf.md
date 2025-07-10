@@ -7,7 +7,9 @@
 <!-- mtoc-end -->
 ## UI
 
-**Catppuccin `llm.nvim` UI** by [syw-robotics](https://github.com/syw-robotics)
+### Catppuccin `llm.nvim` UI
+> by [syw-robotics](https://github.com/syw-robotics)
+
 
 ![image](https://github.com/user-attachments/assets/0e3fda23-e99b-4e04-b253-95ac40f89b19)
 
