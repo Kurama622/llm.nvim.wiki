@@ -146,16 +146,18 @@ Need to configure models:
             -- ...
           }
         },
+        keys = {
+          -- float style
+          ["Input:ModelsNext"]  = { mode = {"n", "i"}, key = "<C-S-J>" },
+          ["Input:ModelsPrev"]  = { mode = {"n", "i"}, key = "<C-S-K>" },
+
+          -- Applicable to AI tools with split style and UI interfaces
+          ["Session:Models"]     = { mode = "n", key = {"<C-m>"} }
+        }
     })
   end,
   keys = {
     { "<leader>ac", mode = "n", "<cmd>LLMSessionToggle<cr>" },
-    -- float style
-    ["Input:ModelsNext"]  = { mode = {"n", "i"}, key = "<C-S-J>" },
-    ["Input:ModelsPrev"]  = { mode = {"n", "i"}, key = "<C-S-K>" },
-
-    -- Applicable to AI tools with split style and UI interfaces
-    ["Session:Models"]     = { mode = "n", key = {"<C-m>"} },
   },
 }
 ```
