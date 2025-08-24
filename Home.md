@@ -38,9 +38,7 @@ Use a custom request format
       handler = tools.flexi_handler,
       prompt = "Translate the following text to Chinese, please only return the translation",
       opts = {
-        fetch_key = function()
-          return vim.env.GLM_KEY
-        end,
+        fetch_key = vim.env.GLM_KEY,
         url = "https://open.bigmodel.cn/api/paas/v4/chat/completions",
         model = "glm-4-flash",
         api_type = "zhipu",
@@ -76,9 +74,12 @@ export SILICONFLOW_TOKEN=xxxxxxx
 
 - Finally, switching keys is completed through `fetch_key`.
   ```lua
+    fetch_key = vim.env.DEEPSEEK_TOKEN,
+    --[[
     fetch_key = function()
       return vim.env.DEEPSEEK_TOKEN
     end,
+    ]]
   ```
 
 
@@ -133,10 +134,8 @@ Need to configure models:
             name = "GithubModels",
             url = "https://models.inference.ai.azure.com/chat/completions",
             model = "gpt-4o-mini",
-            api_type = "openai"
-            fetch_key = function()
-              return "<your api key>"
-            end,
+            api_type = "openai",
+            fetch_key = "<your api key>",
             -- max_tokens = 4096,
             -- temperature = 0.3,
             -- top_p = 0.7,
@@ -173,9 +172,7 @@ Configure `enable_thinking` (`thinking_budget` can be optionally configured)
   api_type = "openai",
   max_tokens = 4096,
   model = "Qwen/Qwen3-8B", -- think
-  fetch_key = function()
-    return vim.env.SILICONFLOW_TOKEN
-  end,
+  fetch_key = vim.env.SILICONFLOW_TOKEN,
   temperature = 0.3,
   top_p = 0.7,
   enable_thinking = true,
